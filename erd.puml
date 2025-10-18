@@ -1,0 +1,109 @@
+@startuml SPA Management System ERD
+
+!define table(x) class x << (T,#FFAAAA) >>
+!define primary_key(x) <u>x</u>
+!define foreign_key(x) #x#
+
+skinparam class {
+    BackgroundColor White
+    ArrowColor Black
+    BorderColor Black
+}
+
+enum TransactionStatus {
+    selecting
+    pending_therapist
+    therapist_confirmed
+    in_service
+    finished
+    awaiting_payment
+    paying
+    paid
+}
+
+table(TransactionCounter) {
+    primary_key(id): INT
+    next_number: INT
+}
+
+table(ServiceCategory) {
+    primary_key(id): INT
+    category_name: VARCHAR(100)
+}
+
+table(Service) {
+    primary_key(id): INT
+    foreign_key(category_id): INT
+    service_name: VARCHAR(100)
+    description: VARCHAR(255)
+}
+
+table(ServiceClassification) {
+    primary_key(id): INT
+    foreign_key(service_id): INT
+    classification_name: VARCHAR(100)
+    price: FLOAT
+    duration_minutes: INT
+}
+
+table(Therapist) {
+    primary_key(id): INT
+    username: VARCHAR(80)
+    password_hash: VARCHAR(255)
+    name: VARCHAR(120)
+    room_number: VARCHAR(20)
+    active: BOOLEAN
+    auth_token: VARCHAR(255)
+    token_expires_at: DATETIME
+}
+
+table(Cashier) {
+    username: VARCHAR(80)
+    password_hash: VARCHAR(255)
+    name: VARCHAR(120)
+    counter_number: VARCHAR(20)
+    active: BOOLEAN
+    auth_token: VARCHAR(255)
+    token_expires_at: DATETIME
+}
+table(Transaction) {
+    primary_key(id): INT
+    code: VARCHAR(4)
+    customer_name: VARCHAR(120)
+    status: TransactionStatus
+    foreign_key(therapist_id): INT
+    room_number: VARCHAR(20)
+    foreign_key(assigned_cashier_id): INT
+    total_amount: FLOAT
+    selection_confirmed_at: DATETIME
+    therapist_confirmed_at: DATETIME
+    service_start_at: DATETIME
+    service_finish_at: DATETIME
+    84     cashier_claimed_at: DATETIME
+    85     paid_at: DATETIME
+    86 }
+    
+    table(TransactionItem) {
+    91     primary_key(id): INT
+    92     foreign_key(transaction_id): INT
+    93     foreign_key(service_id): INT
+    94     foreign_key(service_classification_id): INT
+    95     price: FLOAT
+    96     duration_minutes: INT
+    97 }
+
+    table(Payment) {
+        primary_key(id): INT
+        foreign_key(transaction_id): INT
+        foreign_key(cashier_id): INT
+{{ ... }}
+Service "1" -- "*" ServiceClassification
+Service "1" -- "*" TRANSACTION_ITEM
+ServiceClassification "1" -- "*" TRANSACTION_ITEM
+Therapist "1" -- "*" Transaction
+Cashier "1" -- "*" Transaction
+Transaction "1" -- "*" TRANSACTION_ITEM
+Transaction "1" -- "0..1" Payment
+Cashier "1" -- "*" Payment
+Transaction "1" -- "0..*" Room
+Transaction -- TransactionStatus
